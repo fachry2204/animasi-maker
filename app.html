@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tukang Ngonten</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="tk-theme.css">
+  <link rel="stylesheet" href="vendor/fonts/sub/fonts.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="stylesheet" href="gemini-settings.css">
+  <link rel="stylesheet" href="project-start.css">
+</head>
+<body>
+  <div class="tk-sky" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><b></b></div>
+  <!-- Local storage status -->
+  <p id="localStorageStatus" role="status" hidden style="padding:12px 20px;margin:0">Memuat penyimpanan lokal…</p>
+  <section id="projectStart" class="project-start" role="dialog" aria-modal="true" aria-labelledby="projectStartTitle">
+    <div class="project-start-card">
+      <div class="project-start-brand">Tukang Ngonten <span>Versi 1.0.0</span></div>
+      <p class="project-start-kicker">RUANG KERJA KREATIF</p>
+      <h1 id="projectStartTitle">Mulai proyek Anda</h1>
+      <p class="project-start-intro">Beri nama dan tentukan tempat menyimpan proyek, atau buka proyek yang sudah ada.</p>
+      <form id="projectStartForm">
+        <fieldset id="projectStartFields" disabled>
+          <label for="projectStartName">Nama proyek</label>
+          <input id="projectStartName" required maxlength="160" autocomplete="off" placeholder="Contoh: Kisah D'Masiv">
+          <span class="project-start-label" id="projectStartLocationLabel">Lokasi penyimpanan</span>
+          <div class="project-start-location" role="group" aria-labelledby="projectStartLocationLabel"><span id="projectStartLocation">Belum dipilih</span><button class="btn" id="projectStartPick" type="button">Pilih folder</button></div>
+          <p class="project-start-note">Proyek dan asetnya disimpan otomatis dalam subfolder baru di lokasi pilihan. Untuk mengimpor ZIP, pilih folder tujuan terlebih dahulu.</p>
+          <p id="projectStartFeedback" class="project-start-feedback" role="status" aria-live="polite"></p>
+          <button class="btn primary project-start-main" id="projectStartCreate" type="submit">Mulai proyek</button>
+          <div class="project-start-separator"><span>ATAU</span></div>
+          <button class="btn project-start-main" id="projectStartOpenFolder" type="button">Buka folder proyek</button>
+          <button class="btn ghost project-start-main" id="projectStartOpen" type="button">Impor proyek ZIP</button>
+          <button class="btn ghost project-start-main" id="projectStartContinue" type="button" hidden>Lanjutkan proyek terakhir</button>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+  <div id="appView" hidden>
+    <header class="topbar">
+      <span class="brand-name">Tukang Ngonten</span>
+      <span class="version">Versi 1.0.0</span>
+      <span class="src-dots" aria-hidden="true"><i id="textDot" hidden></i><i id="transcribeDot" hidden></i></span>
+      <div class="spacer"></div>
+      <button class="btn small" id="characterStudioBtn" type="button">Karakter &amp; Video</button>
+      <button class="btn small" id="googleProfilesBtn" type="button">Profil Google</button>
+      <button class="btn small" id="geminiSettingsBtn" type="button">Pengaturan Gemini</button>
+      <span class="pill" id="workerPill" data-state="warn" role="status"><span class="dot"></span><span id="workerText">Canvas: cek…</span></span>
+      <button class="btn small ghost" id="refreshWorkersBtn" title="Cek ulang tab Gemini Canvas">⟳ Cek Canvas</button>
+      <button class="btn small ghost" id="openFlowBtn" title="Buka tab Gemini Canvas (cukup 1 tab)">Buka Canvas</button>
+    </header>
+
+    <main class="wrap">
+      <div class="project-head">
+        <div class="hero-card reveal" id="titleCard">
+          <label for="projectTitle" class="hero-label">Mau bikin video apa hari ini?</label>
+          <button class="ast-start" id="astStartBtn" type="button">
+            <span class="ast-start-ico" aria-hidden="true">💬</span>
+            <span><b>Ngobrol sama Asisten</b><small>Ceritakan videonya, asisten susun judul, gaya, format, dan naskah</small></span>
+          </button>
+          <button class="ast-start sugih-start" id="sugihStartBtn" type="button" title="Buka Tukang Ngonten Gerak di tab baru">
+            <span class="ast-start-ico" aria-hidden="true">🎬</span>
+            <span><b>Tukang Ngonten Gerak: animasi cerita &amp; pembawa acara</b><small>Tokoh kartun memerankan cerita, atau 1–2 pembawa acara di studio. Tanpa API key, lewat Canvas</small></span>
+          </button>
+          <input id="projectTitle" class="title-input" placeholder="Ketik judul mentah, misal: manusia purba bikin roti">
+          <label class="idea-cat">Tema judul (190 ide siap pakai)
+            <select id="ideaCats"></select>
+          </label>
+          <div class="idea-chips" id="ideaChips"></div>
+          <div class="row-actions">
+            <button class="btn small soft" id="randomIdeaBtn" type="button"><span class="dice" aria-hidden="true">🎲</span> Ide acak siap build</button>
+            <button class="btn small soft" id="developTitleBtn" type="button" disabled>✨ Kembangkan judul</button>
+          </div>
+          <div class="title-results" id="titleResults" hidden></div>
+          <p class="muted small" id="projectMeta">Project baru</p>
+          <p class="muted small" id="projectDestinationStatus" role="status" aria-live="polite"></p>
+        </div>
+        <div class="proj-actions">
+          <button class="btn small" id="saveBtn" title="Simpan proyek ke folder pilihan">💾 Simpan proyek</button>
+          <button class="btn small" id="changeProjectFolderBtn" type="button" title="Pilih lokasi folder baru untuk proyek">Ganti folder</button>
+          <button class="btn small" id="exportZipProjectBtn" type="button" title="Ekspor salinan proyek sebagai ZIP">Ekspor ZIP</button>
+          <button class="btn small" id="openZipProjectBtn" type="button" title="Impor proyek dari file ZIP">Impor ZIP</button>
+          <button class="btn small" id="historyBtn" title="Lihat dan buka project sebelumnya">📁 Riwayat</button>
+          <button class="btn small primary" id="newProjectBtn" title="Mulai project baru. Project ini tetap tersimpan di Riwayat">+ Project baru</button>
+        </div>
+      </div>
+
+      <div class="series-bar" id="seriesBar" hidden>
+        <button class="btn small ghost" id="seriesPrevBtn" type="button">← Part sebelumnya</button>
+        <b id="seriesBarText"></b>
+        <button class="btn small soft" id="seriesNextBtn" type="button">Part berikutnya →</button>
+      </div>
+
+      <nav class="stepper" id="stepper">
+        <button data-step="1"><b data-n="1">1</b> Siapkan</button>
+        <span class="line"></span>
+        <button data-step="2"><b data-n="2">2</b> Proses</button>
+        <span class="line"></span>
+        <button data-step="3"><b data-n="3">3</b> Scene &amp; Gambar</button>
+        <span class="line"></span>
+        <button data-step="4"><b data-n="4">4</b> Render</button>
+      </nav>
+
+      <!-- STEP 1 -->
+      <section class="panel reveal" data-panel="1">
+        <h2>1 · Siapkan video</h2>
+        <p class="muted small flow-lead">Mulai dari judul di atas, lalu ikuti 4 langkah ini dari atas ke bawah.</p>
+        <div class="flow">
+          <section class="flow-card">
+            <h3><b>1</b> Gaya visual</h3>
+            <div class="row filters style-cats" id="styleCats"></div>
+            <div class="styles" id="styleList"></div>
+            <div class="row flow-ratio">
+              <label>Rasio
+                <select id="ratioSelect">
+                  <option value="16:9">16:9 YouTube</option>
+                  <option value="9:16">9:16 Shorts/Reels</option>
+                </select>
+              </label>
+            </div>
+          </section>
+          <section class="flow-card tokoh-box" id="heroBox">
+            <h3><b>2</b> Karakter cerita <span class="muted small">opsional</span></h3>
+            <fieldset class="character-mode" aria-label="Pilihan referensi karakter">
+              <label><input type="radio" name="characterMode" value="none"> Tanpa referensi karakter</label>
+              <label><input type="radio" name="characterMode" value="reference"> Gunakan referensi karakter</label>
+            </fieldset>
+            <p class="muted small">Tanpa referensi, prompt dibuat dari cerita. Dengan referensi, upload foto atau buat character sheet sesuai cerita dan gaya visual.</p>
+            <div id="heroReferenceControls">
+              <div class="tokoh-list" id="heroList"></div>
+              <div class="row-actions">
+                <button class="btn small soft" id="heroGenBtn" type="button">✨ Buat character sheet</button>
+                <button class="btn small ghost" id="heroAddBtn" type="button">+ Upload foto tokoh</button>
+              </div>
+              <input type="file" id="heroInput" accept="image/*" hidden>
+            </div>
+              <details class="tokoh-text">
+                <summary>Tanpa foto? Tulis ciri tokoh</summary>
+                <input id="characterInput" placeholder="misal: a chubby caveman with a red headband (bahasa Inggris)">
+              </details>
+            </section>
+          <div class="studio-box cast-box" id="castBox" hidden>
+              <b>Tokoh drama: wajah dikunci di semua gambar</b>
+              <p class="muted small">Speaker 1 = tokoh wanita sekaligus narator. Speaker 2 = tokoh pria. Diisi otomatis saat naskah drama ditulis. Deskripsi wajah pakai bahasa Inggris.</p>
+              <div class="row">
+                <label>Nama Speaker 1 (wanita)<input id="castS1Name" placeholder="Laras"></label>
+                <label>Nama Speaker 2 (pria)<input id="castS2Name" placeholder="Arga"></label>
+              </div>
+              <label>Wajah &amp; baju Speaker 1<textarea id="castS1Look" rows="3" placeholder="Indonesian woman, 26, oval face, long straight black hair, small mole under the left eye, cream knit cardigan"></textarea></label>
+              <label>Wajah &amp; baju Speaker 2<textarea id="castS2Look" rows="3" placeholder="Indonesian man, 30, sharp jawline, short neat black hair, thick eyebrows, charcoal suit with white shirt"></textarea></label>
+              <button class="btn small ghost" id="castGenBtn" type="button">✨ Buat ulang tokoh dari naskah</button>
+              <div class="cast-photos" style="display:none">
+                <b>Foto tokoh (pengunci wajah)</b>
+                <p class="muted small">Foto ini ikut dikirim ke Canvas di setiap scene yang ada tokohnya, jadi wajahnya tetap sama dari awal sampai akhir. Buat di Canvas sekali (± 1 menit), atau upload foto sendiri.</p>
+                <div class="cast-photo-row">
+                  <div class="cast-photo" data-who="s1">
+                    <div class="cast-photo-img"><img alt="" hidden><span>♀ Speaker 1</span></div>
+                    <div class="cast-photo-btns">
+                      <button class="btn small" type="button" data-cast-photo="flow">🎨 Buat di Canvas</button>
+                      <button class="btn small ghost" type="button" data-cast-photo="upload">Upload</button>
+                      <button class="btn small ghost" type="button" data-cast-photo="clear" hidden>Hapus</button>
+                    </div>
+                  </div>
+                  <div class="cast-photo" data-who="s2">
+                    <div class="cast-photo-img"><img alt="" hidden><span>♂ Speaker 2</span></div>
+                    <div class="cast-photo-btns">
+                      <button class="btn small" type="button" data-cast-photo="flow">🎨 Buat di Canvas</button>
+                      <button class="btn small ghost" type="button" data-cast-photo="upload">Upload</button>
+                      <button class="btn small ghost" type="button" data-cast-photo="clear" hidden>Hapus</button>
+                    </div>
+                  </div>
+                </div>
+                <input type="file" id="castPhotoInput" accept="image/*" hidden>
+              </div>
+            </div>
+          <section class="flow-card helper">
+            <h3><b>3</b> Tulis naskah</h3>
+            <div class="row">
+                <label>Format konten<select id="scriptFormat"></select></label>
+              </div>
+              <div class="row">
+                <label>Gaya narasi<select id="scriptNarration"></select></label>
+                <label id="scriptMinutesLabel">Durasi maksimal
+                  <select id="scriptMinutes">
+                    <option value="1">Maks. 1 menit (Shorts/Reels)</option>
+                    <option value="2">Maks. 2 menit</option>
+                    <option value="3">Maks. 3 menit</option>
+                    <option value="5" selected>Maks. 5 menit</option>
+                    <option value="8">Maks. 8 menit</option>
+                    <option value="10">Maks. 10 menit</option>
+                    <option value="15">Maks. 15 menit</option>
+                    <option value="20">Maks. 20 menit</option>
+                    <option value="30">Maks. 30 menit</option>
+                  </select>
+                </label>
+                <label>Bahasa
+                  <select id="scriptLang"></select>
+                </label>
+              </div>
+              <div class="script-mode" id="scriptMode" role="group" aria-label="Jenis naskah">
+                <button type="button" data-mode="single" aria-pressed="true">Satu video</button>
+                <button type="button" data-mode="series" aria-pressed="false">Series bersambung</button>
+              </div>
+              <div class="series-box" id="seriesBox" hidden>
+                <div class="row">
+                  <label>Target
+                    <select id="seriesTarget">
+                      <option value="total">Total durasi</option>
+                      <option value="count">Jumlah video</option>
+                    </select>
+                  </label>
+                  <label id="seriesTotalLabel">Total durasi (menit)<input type="number" id="seriesTotal" min="2" max="450" step="5" value="60"></label>
+                  <label id="seriesCountLabel" hidden>Jumlah video<input type="number" id="seriesCount" min="2" max="30" value="10"></label>
+                  <label>Durasi maksimal tiap video
+                    <select id="seriesMinutes">
+                      <option value="1">1 menit</option>
+                      <option value="2">2 menit</option>
+                      <option value="3">3 menit</option>
+                      <option value="5" selected>5 menit</option>
+                      <option value="8">8 menit</option>
+                      <option value="10">10 menit</option>
+                      <option value="15">15 menit</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="muted small" id="seriesEstimate"></p>
+                <p class="muted small">Tiap video dibuka dengan hook dan ditutup dengan bagian yang bikin penasaran menunggu part berikutnya.</p>
+                <div class="row-actions">
+                  <button class="btn primary" id="seriesWriteBtn" type="button">Tulis semua part</button>
+                  <button class="btn ghost" id="seriesStopBtn" type="button" hidden>Hentikan</button>
+                </div>
+              </div>
+              <div class="series-panel" id="seriesPanel" hidden>
+                <b id="seriesPanelTitle"></b>
+                <div class="series-list" id="seriesList"></div>
+              </div>
+              <div class="copy-field-head script-field-head">
+              <div id="singleScriptBox">
+              <p class="muted small" id="scriptEstimate"></p>
+              <div class="tip" id="shortsTip" hidden>
+                <b>Rekomendasi Shorts/Reels/TikTok 1 menit</b>
+                <ul>
+                  <li>Rasio <b>9:16</b> vertikal, subtitle <b>nyala</b> (banyak yang nonton tanpa suara).</li>
+                  <li>Ganti gambar tiap <b>± 2 detik</b> (± 25-30 scene), kartu teks <b>± 10%</b>.</li>
+                  <li>Gaya narasi <b>Fakta cepat</b> atau <b>Misteri</b>. Hook di 3 detik pertama, tanpa salam pembuka.</li>
+                  <li>Kalimat terakhir menyambung ke kalimat pertama supaya video "loop" dan ditonton ulang.</li>
+                  <li>Gaya visual yang cocok: Stickman Putih, Mainan Balok Plastik, 3D Clay Lucu, Sains Flat Neon.</li>
+                </ul>
+                <button class="btn small primary" id="applyShortsBtn" type="button">Terapkan setelan Shorts</button>
+              </div>
+              <button class="btn" id="writeScriptBtn">Tulis naskah dari judul</button>
+              </div>
+              <button class="btn small ghost" id="copyScriptBtn" type="button" aria-label="Salin naskah">Copy</button>
+              </div>
+              <textarea id="scriptOut" rows="8" placeholder="Naskah muncul di sini. Klik Generate voice over otomatis untuk membuat suara Fola lewat AI Studio dan memasukkannya ke editor."></textarea>
+              <div class="studio-box" id="studioBox" hidden>
+                <b>Naskah siap. Generate voice over otomatis lewat Google AI Studio:</b>
+                <p>Login Google di profil Tukang Ngonten yang dipilih melalui menu Profil Google. Suara akan langsung masuk ke editor tanpa dialog simpan atau upload ulang. Pemakaian mengikuti kuota akun Google Anda.</p>
+                <details><summary>Cara manual / dialog dua suara</summary><ol>
+                  <li>Klik <b>Buka Google AI Studio</b>.</li>
+                  <li>Klik <b>Salin style instruction</b>, tempel ke kolom gaya baca di atas teks (yang bertuliskan "Bacakan naskah…").</li>
+                  <li>Klik <b>Salin naskah</b>, tempel ke kotak teks. Tanda seperti &lt;laugh&gt;, &lt;sob&gt; atau &lt;gasp&gt; adalah ekspresi (tertawa, menangis, kaget), biarkan saja. AI Studio membacanya sebagai suara, bukan kata. Jeda ditulis "...".</li>
+                  <li>Pilih suara, klik Run, download, lalu upload suaranya di kotak voice over di bawah.</li>
+                </ol></details>
+                <div class="tip" id="dialogTip" hidden>
+                  <b>Naskah drama 2 suara</b>
+                  <ul>
+                    <li>Di AI Studio pilih tab <b>Text</b> (bukan Composer), lalu tempel naskahnya. Label <b>Speaker 1:</b> dan <b>Speaker 2:</b> jangan dihapus.</li>
+                    <li>Di Speaker settings: <b>Speaker 1 = suara wanita</b> (saran Kore atau Zephyr), <b>Speaker 2 = suara pria</b> (saran Charon atau Orus). Hindari Aoede, Achernar, dan Enceladus karena suaranya cenderung berbisik.</li>
+                    <li>Style instruction di bawah ditempel ke kolom <b>Sample Context</b>. Temperature 1 sampai 1,3.</li>
+                    <li>Simpan naskah ini. Saat transkrip, Tukang Ngonten mencocokkan suara dengan label naskah, jadi tiap scene tahu siapa yang bicara.</li>
+                  </ul>
+                </div>
+                <div class="copy-field-head">
+                  <label for="voiceStyleOut">Style instruction</label>
+                  <button class="btn small" id="regenerateVoiceStyleBtn" type="button">Buat ulang style</button>
+                  <button class="btn small ghost" id="copyStyleBtn" type="button" aria-label="Salin style instruction">Copy</button>
+                </div>
+                <textarea id="voiceStyleOut" rows="3" maxlength="5000" placeholder="Style suara bisa diedit sendiri atau dibuat ulang."></textarea>
+                <div class="studio-voice-actions">
+                  <label>Suara AI Studio<select id="studioVoiceSelect"><option>Fola</option><option>Lumi</option><option>Koda</option><option>Nika</option><option>Brio</option><option>Enzo</option><option>Arlo</option><option>Cleo</option></select></label>
+                  <button class="btn small" id="previewStudioVoiceBtn" type="button">Preview suara</button>
+                  <button class="btn small primary" id="generateStudioVoiceBtn" type="button">Generate voice over otomatis</button>
+                  <button class="btn small" id="recoverStudioVoiceBtn" type="button">Ambil hasil audio</button>
+                  <a class="btn small ghost" id="openStudioBtn" href="https://aistudio.google.com/generate-speech" target="_blank" rel="noopener">Buka AI Studio manual</a>
+                </div>
+                <div id="studioVoiceLoading" class="studio-voice-loading task-progress" hidden>
+                  <div class="progress-head"><span role="status">Sedang membuat suara…</span><strong data-progress-percent>0% tahap</strong></div>
+                  <div class="bar" role="progressbar" aria-label="Proses generasi suara" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+                  <div class="progress-time" data-progress-time></div>
+                  <small>Audio akan masuk ke editor setelah selesai. Putar atau jeda melalui pemutar aplikasi.</small>
+                </div>
+                <p id="studioVoiceFeedback" role="status" aria-live="polite"></p>
+              </div>
+          </section>
+          <section class="flow-card">
+            <h3><b>4</b> Upload suara</h3>
+            <label class="drop" id="dropZone">
+              <input type="file" id="audioInput" accept="audio/*,video/mp4" hidden>
+              <span class="drop-icon">🎙️</span>
+              <strong>Tarik file voice over ke sini</strong>
+              <span class="muted small">MP3, WAV, M4A. Bisa sampai 30 menit.</span>
+            </label>
+            <div class="audio-card" id="audioCard" hidden>
+              <div class="audio-card-head">
+                <span class="audio-card-name">🎧 <span id="audioInfo"></span></span>
+                <button class="btn small ghost danger" type="button" id="audioDeleteBtn" title="Hapus audio narasi dari project ini">🗑 Hapus</button>
+              </div>
+              <audio id="audioPlayer" controls preload="metadata"></audio>
+            </div>
+            <div class="row flow-ratio">
+              <label>Bahasa suara
+                <select id="langSelect"></select>
+              </label>
+            </div>
+          </section>
+        </div>
+        <div class="actions"><button class="btn primary" id="toStep2" disabled>Lanjut: potong jeda →</button></div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel reveal" data-panel="2" hidden>
+        <h2>2 · Audio bersih</h2>
+        <div class="row tune">
+          <label>Kepekaan diam <input type="range" id="thrInput" min="-55" max="-25" value="-38"><span id="thrVal">-38 dB</span></label>
+          <label>Jeda dibiarkan sampai <input type="range" id="gapInput" min="15" max="100" value="35"><span id="gapVal">0,35 dtk</span></label>
+          <button class="btn" id="cutBtn">Potong jeda</button>
+        </div>
+        <div class="stats">
+          <div><b id="statOrig">-</b><span>durasi asli</span></div>
+          <div><b id="statClean">-</b><span>setelah dipotong</span></div>
+          <div><b id="statCut">-</b><span>total dipotong</span></div>
+          <div><b id="statScenes">-</b><span>scene</span></div>
+        </div>
+        <audio id="cleanPlayer" controls hidden></audio>
+
+        <h3>Pecah jadi scene</h3>
+        <div class="row tune">
+          <label>Panjang scene <select id="sceneLen">
+            <option value="2">± 2 dtk (cepat)</option>
+            <option value="2.6" selected>± 2,5 dtk</option>
+            <option value="3.5">± 3,5 dtk</option>
+            <option value="5">± 5 dtk (santai)</option>
+          </select></label>
+          <label>Kartu teks <select id="textRatio">
+            <option value="0">tidak ada</option>
+            <option value="0.1">± 10%</option>
+            <option value="0.18" selected>± 18%</option>
+            <option value="0.3">± 30%</option>
+          </select></label>
+        </div>
+        <div class="choice">
+          <button class="btn" id="fastAlignBtn">Buat scene dari naskah yang ada (lebih cepat)</button>
+          <button class="btn primary" id="transcribeBtn">Transkrip otomatis + buat scene</button>
+          <details>
+            <summary>atau tempel naskah sendiri (tanpa transkrip)</summary>
+            <textarea id="manualScript" rows="6" placeholder="Tempel naskah persis seperti yang dibaca di voice over."></textarea>
+            <button class="btn" id="alignBtn">Buat scene dari naskah</button>
+          </details>
+        </div>
+        <div class="progress task-progress" id="procProgress" hidden>
+          <div class="progress-head"><span role="status"></span><strong data-progress-percent>0% tahap</strong></div>
+          <div class="bar" role="progressbar" aria-label="Proses pembuatan adegan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+          <div class="progress-time" data-progress-time></div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="panel reveal" data-panel="3" hidden>
+        <div class="bar-head">
+          <h2>3 · Scene &amp; gambar <span class="badge" id="sceneBadge">0 scene</span></h2>
+          <div class="toolbar">
+            <label class="small" hidden>Model
+              <select id="imageModel">
+                <option value="nano-banana-2.1" selected>Nano Banana 2.1</option>
+                <option value="nano-banana-2-lite">Nano Banana 2 Lite (hemat)</option>
+                <option value="nano-banana-pro">Nano Banana Pro</option>
+              </select>
+            </label>
+            <label class="small">Gambar sekaligus
+              <select id="perTab">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+            </label>
+            <label class="small">Ulang otomatis
+              <select id="autoRetry">
+                <option value="0">tidak</option>
+                <option value="1" selected>1x</option>
+                <option value="2">2x</option>
+              </select>
+            </label>
+            <button class="btn" id="planBtn" title="Tulis ulang semua prompt dengan AI">Rebuild prompts</button>
+            <button class="btn" id="translateBtn" title="Samakan bahasa kartu teks dengan bahasa narasi (gambar tidak berubah)">Bahasa kartu = narasi</button>
+            <button class="btn" id="exportBtn">Export prompts</button>
+            <button class="btn" id="diagBtn" title="Unduh laporan untuk admin bila gambar tidak masuk">Diagnosa</button>
+            <button class="btn" id="retryFailedBtn">Ulang yang gagal</button>
+            <button class="btn primary" id="sendAllBtn">Kirim semua ke Canvas</button>
+            <button class="btn danger" id="stopBtn" hidden>Stop</button>
+          </div>
+        </div>
+        <div class="row filters">
+          <button class="chip active" data-filter="all">Semua</button>
+          <button class="chip" data-filter="todo">Belum ada gambar</button>
+          <button class="chip" data-filter="failed">Gagal</button>
+          <button class="chip" data-filter="text">Kartu teks</button>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="actions"><button class="btn primary" id="toStep4">Lanjut: render →</button></div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="panel reveal" data-panel="4" hidden>
+        <h2>4 · Render MP4</h2>
+        <div class="row tune">
+          <label>Resolusi <select id="resSelect">
+            <option value="1080">1080p</option>
+            <option value="720">720p (lebih cepat)</option>
+          </select></label>
+          <label>FPS <select id="fpsSelect">
+            <option value="30">30</option>
+            <option value="24">24</option>
+          </select></label>
+        </div>
+        <details class="helper fx" id="fxBox" open>
+          <summary>✨ Efek otomatis <span class="beta">BETA</span></summary>
+          <label class="check fx-master"><input type="checkbox" id="fx_on"> Bikin video lebih hidup (sutradara AI: suara, animasi, elemen layar)</label>
+          <div id="fxOptions">
+            <div class="row tune">
+              <label>Intensitas <select id="fxIntensity">
+                <option value="kalem">Kalem</option>
+                <option value="normal">Normal</option>
+                <option value="rame">Rame</option>
+              </select></label>
+              <label>Tema <select id="fxTheme">
+                <option value="auto">Otomatis (AI pilih)</option>
+                <option value="sains">Sains / What-if</option>
+                <option value="sejarah">Sejarah</option>
+                <option value="misteri">Misteri / Horor</option>
+                <option value="drama" hidden>Drama</option>
+                <option value="lucu">Lucu / Kartun</option>
+                <option value="bisnis">Bisnis / Uang</option>
+              </select></label>
+              <label>Volume efek <select id="fxLevel">
+                <option value="0.6">Pelan</option>
+                <option value="1">Normal</option>
+                <option value="1.4">Keras</option>
+              </select></label>
+            </div>
+            <div class="fx-grid">
+              <label class="check"><input type="checkbox" id="fx_sfx"> Sound effect + suara latar suasana</label>
+              <label class="check"><input type="checkbox" id="fx_punch"> Transisi, gerak kamera & goyang</label>
+              <label class="check"><input type="checkbox" id="fx_grain"> Efek film + warna sesuai suasana</label>
+              <label class="check"><input type="checkbox" id="fx_cards"> Kartu teks beranimasi (14 gaya)</label>
+              <label class="check"><input type="checkbox" id="fx_progress"> Progress bar di atas</label>
+              <label class="check"><input type="checkbox" id="fx_labels"> Elemen layar (nama, angka, kata kunci, ikon…)</label>
+              <label class="check"><input type="checkbox" id="fx_outro"> Ajakan FOLLOW di 3 detik terakhir</label>
+              <label class="check"><input type="checkbox" id="fx_loud"> Volume standar TikTok/Reels (-14 LUFS)</label>
+            </div>
+            <div class="label-box">
+              <div class="row-actions">
+                <button class="btn small" id="labelBtn">🎬 Susun efek sekarang (AI)</button>
+                <button class="btn small" id="previewBtn">▶ Preview 15 detik</button>
+                <span class="muted small" id="labelInfo"></span>
+              </div>
+              <ul class="label-list" id="labelList"></ul>
+            </div>
+            <div class="label-box asset-box">
+              <label class="check"><input type="checkbox" id="fx_assets"> 🎨 Pakai aset dari Canvas (stiker, cahaya, partikel, transisi tinta) <span class="beta">BETA</span></label>
+              <div class="row-actions">
+                <button class="btn small" id="assetBtn">🎨 Buat aset di Canvas</button>
+                <span class="muted small" id="assetInfo"></span>
+              </div>
+              <ul class="label-list asset-list" id="assetList"></ul>
+            </div>
+          </div>
+        </details>
+        <details class="helper music" id="musicBox" open>
+          <summary>🎵 Musik latar (opsional)</summary>
+          <div class="studio-box">
+            <b>1. Buat lagunya di FlowMusic</b>
+            <span class="muted">Prompt disesuaikan dengan judul, format, dan narasi project ini. Lagu cukup 1-2 menit, otomatis diulang sampai video selesai.</span>
+            <div class="row-actions">
+              <button class="btn small" id="musicPromptBtn">✨ Buat prompt backsound</button>
+              <button class="btn small" id="musicPromptCopy" disabled>Salin prompt</button>
+              <a class="btn small ghost" href="https://flowmusic.app" target="_blank" rel="noopener">Buka flowmusic.app ↗</a>
+            </div>
+            <textarea id="musicPromptOut" rows="5" placeholder="Prompt muncul di sini. Tempel ke flowmusic.app, buat lagunya, download, lalu upload di bawah."></textarea>
+          </div>
+          <div class="row music-row">
+            <label class="drop music-drop" id="musicDrop">
+              <input type="file" id="musicInput" accept="audio/*" hidden>
+              <strong>2. Upload lagu</strong>
+              <span class="muted small" id="musicInfo">MP3, WAV, M4A. Tarik ke sini atau klik.</span>
+            </label>
+            <div class="music-ctrl">
+              <label>Volume musik <span id="musicVolLabel">15%</span>
+                <input type="range" id="musicVol" min="0" max="100" step="1" value="15">
+              </label>
+              <label class="check"><input type="checkbox" id="musicDuck" checked> Auto-ducking (musik turun saat narator bicara)</label>
+              <div class="row-actions">
+                <button class="btn small" id="musicPreviewBtn" disabled>▶ Dengar 20 detik</button>
+                <button class="btn small ghost" id="musicRemoveBtn" disabled>Hapus lagu</button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="helper wm" id="subBox" open>
+          <summary>💬 Tampilan subtitle <span class="muted small">ukuran, warna, posisi</span></summary>
+          <label class="check fx-master"><input type="checkbox" id="subsCheck"> Subtitle di video</label>
+          <div id="subOptions">
+            <div class="row tune">
+              <label>Ukuran <span class="muted" id="subSizeVal"></span><input type="range" id="subSize" min="50" max="200" step="5"></label>
+              <label>Garis tepi <span class="muted" id="subOutlineVal"></span><input type="range" id="subOutline" min="0" max="40" step="2"></label>
+            </div>
+            <div class="row wm-text-row">
+              <label>Warna teks<input type="color" id="subColor" value="#ffffff"></label>
+              <label>Kata diucapkan<input type="color" id="subActive" value="#facc15"></label>
+              <label class="check wm-bg"><input type="checkbox" id="subActiveTheme"> Ikut warna tema</label>
+              <label>Garis tepi<input type="color" id="subOutlineColor" value="#000000"></label>
+            </div>
+            <div class="row wm-text-row">
+              <label>Kata per tampilan
+                <select id="subWords">
+                  <option value="1">1 kata</option>
+                  <option value="2">2 kata</option>
+                  <option value="3">3 kata</option>
+                  <option value="4">4 kata</option>
+                  <option value="5">5 kata</option>
+                  <option value="0">Satu scene penuh</option>
+                </select>
+              </label>
+                          </div>
+            <div class="sub-fonts">
+              <span class="sub-fonts-label">Huruf</span>
+              <div class="sub-font-grid" id="subFontGrid"></div>
+              <p class="muted small" id="subFontNote" hidden>Teks Arab, Jepang, China, Korea, Hindi, dan Thai memakai huruf bawaan perangkat, jadi tampilannya tidak berubah saat font diganti.</p>
+            </div>
+            <div class="row wm-text-row">
+              <label class="check wm-bg"><input type="checkbox" id="subUpper"> Huruf besar</label>
+              <label class="check wm-bg"><input type="checkbox" id="subBg"> Latar gelap</label>
+              <label class="check wm-bg"><input type="checkbox" id="subPop"> Animasi muncul</label>
+            </div>
+            <div class="wm-stage-wrap">
+              <div class="wm-stage" id="subStage"><canvas id="subCanvas" aria-label="Pratinjau subtitle. Geser untuk memindahkan."></canvas></div>
+              <div class="wm-side">
+                <p class="muted small">Geser subtitle di gambar ke mana saja, atau pilih posisi cepat:</p>
+                <div class="wm-spots" id="subSpots">
+                  <button type="button" data-subspot="tl" title="Kiri atas"></button><button type="button" data-subspot="tc" title="Tengah atas"></button><button type="button" data-subspot="tr" title="Kanan atas"></button>
+                  <button type="button" data-subspot="ml" title="Kiri tengah"></button><button type="button" data-subspot="mc" title="Tengah"></button><button type="button" data-subspot="mr" title="Kanan tengah"></button>
+                  <button type="button" data-subspot="bl" title="Kiri bawah"></button><button type="button" data-subspot="bc" title="Tengah bawah"></button><button type="button" data-subspot="br" title="Kanan bawah"></button>
+                </div>
+                <button type="button" class="btn small ghost" id="subReset">Kembalikan bawaan</button>
+                <p class="muted small">Setelan ini dipakai di semua project. Klik ▶ Preview 15 detik untuk lihat di video.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="helper wm" id="wmBox" open>
+          <summary>💧 Watermark <span class="muted small">username sosmed atau logo</span></summary>
+          <label class="check wm-master"><input type="checkbox" id="wm_on"> Pasang watermark di video</label>
+          <div id="wmOptions">
+            <div class="seg" role="group" aria-label="Jenis watermark">
+              <button type="button" class="seg-btn" data-wmtype="text">Aa Teks</button>
+              <button type="button" class="seg-btn" data-wmtype="logo">🖼 Logo</button>
+            </div>
+            <div class="row wm-text-row">
+              <label class="grow">Teks / username<input id="wmText" maxlength="40" placeholder="@akunmu"></label>
+              <label>Warna<input type="color" id="wmColor" value="#ffffff"></label>
+              <label class="check wm-bg"><input type="checkbox" id="wmBg"> Latar gelap</label>
+            </div>
+            <div class="row wm-logo-row" hidden>
+              <label class="drop wm-drop" id="wmLogoDrop">
+                <input type="file" id="wmLogoInput" accept="image/png,image/jpeg,image/webp" hidden>
+                <img id="wmLogoThumb" alt="" hidden>
+                <span id="wmLogoText">Klik untuk upload logo. PNG transparan paling bagus.</span>
+              </label>
+              <button type="button" class="btn small ghost" id="wmLogoDel" hidden>Hapus logo</button>
+            </div>
+            <div class="row tune">
+              <label>Ukuran <span class="muted" id="wmSizeVal"></span><input type="range" id="wmSize" min="2" max="25" step="0.5"></label>
+              <label>Transparansi <span class="muted" id="wmOpacityVal"></span><input type="range" id="wmOpacity" min="10" max="100" step="5"></label>
+            </div>
+            <div class="wm-stage-wrap">
+              <div class="wm-stage" id="wmStage"><canvas id="wmCanvas" aria-label="Pratinjau watermark. Geser untuk memindahkan."></canvas></div>
+              <div class="wm-side">
+                <p class="muted small">Geser watermark di gambar ke mana saja, atau pilih posisi cepat:</p>
+                <div class="wm-spots" id="wmSpots">
+                  <button type="button" data-spot="tl" title="Kiri atas"></button><button type="button" data-spot="tc" title="Tengah atas"></button><button type="button" data-spot="tr" title="Kanan atas"></button>
+                  <button type="button" data-spot="ml" title="Kiri tengah"></button><button type="button" data-spot="mc" title="Tengah"></button><button type="button" data-spot="mr" title="Kanan tengah"></button>
+                  <button type="button" data-spot="bl" title="Kiri bawah"></button><button type="button" data-spot="bc" title="Tengah bawah"></button><button type="button" data-spot="br" title="Kanan bawah"></button>
+                </div>
+                <p class="muted small">Setelan ini dipakai di semua project. Klik ▶ Preview 15 detik untuk lihat di video.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+        <p class="muted" id="renderCheck"></p>
+        <div class="actions left">
+          <button class="btn primary" id="renderBtn">Render MP4</button>
+          <button class="btn danger" id="cancelRenderBtn" hidden>Batal</button>
+          <button class="btn" id="srtBtn">Unduh subtitle .srt</button>
+        </div>
+        <div class="progress" id="renderProgress" hidden><div class="bar"><i></i></div><span></span></div>
+        <video id="resultVideo" controls hidden></video>
+      </section>
+    </main>
+
+    <div class="modal" id="historyModal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>Riwayat project</h2>
+          <button class="btn small ghost" id="historyClose">Tutup</button>
+        </div>
+        <p class="muted small">Proyek, audio, scene, dan gambar tersimpan otomatis. Gunakan Ekspor ZIP untuk membuat salinan.</p>
+        <div class="row-actions">
+          <button class="btn small" id="openFolderProjectBtn" type="button">Buka folder proyek</button>
+          <button class="btn small" id="cleanProjectCacheBtn" type="button">Bersihkan cache</button>
+        </div>
+        <p class="muted small">Bersihkan cache menghapus preview suara tersimpan dan file transfer sementara yang berusia lebih dari satu hari. Hapus proyek melalui tombol Hapus pada daftar.</p>
+        <div id="historyList" class="hist-list"></div>
+      </div>
+    </div>
+
+    <div class="modal" id="quotaModal" hidden>
+      <div class="modal-card quota-card">
+        <h2 id="quotaTitle">Kuota transkrip hari ini habis</h2>
+        <p class="muted" id="quotaText"></p>
+        <div class="quota-meter"><i id="quotaBar"></i></div>
+        <p class="small muted" id="quotaNums"></p>
+        <div class="quota-pro" id="quotaPro" hidden>
+          <b>Paket Pro: transkrip 6 jam per hari</b>
+          <span>3× lebih banyak dari paket biasa. Cocok kalau tiap hari kamu olah video panjang (podcast, live, kajian).</span>
+        </div>
+        <div class="quota-actions">
+          <button class="btn ghost" id="quotaClose">Oke, nanti saja</button>
+          <button class="btn primary" id="quotaUpgrade" hidden>Upgrade ke Pro 6 jam/hari</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="ast-fab" id="astFab" type="button" title="Buka Asisten chat" aria-controls="astPanel" aria-expanded="false">💬 <span>Asisten</span></button>
+    <aside class="ast" id="astPanel" hidden aria-label="Asisten chat">
+      <header class="ast-head">
+        <div class="ast-title"><b>Asisten Tukang Ngonten</b><small id="astStatus">Ceritakan video yang mau kamu buat</small></div>
+        <button class="btn small ghost" id="astResetBtn" type="button" title="Mulai obrolan baru">↺ Baru</button>
+        <button class="btn small ghost" id="astCloseBtn" type="button" title="Tutup">✕</button>
+      </header>
+      <div class="ast-log" id="astLog" role="log" aria-live="polite"></div>
+      <div class="ast-pending" id="astPending" hidden></div>
+      <form class="ast-form" id="astForm">
+        <button class="ast-attach" id="astAttachBtn" type="button" title="Lampirkan foto produk atau tokoh (bisa juga tempel/paste)" aria-label="Lampirkan foto">📎</button>
+        <input type="file" id="astPhotoInput" accept="image/*" multiple hidden>
+        <textarea id="astInput" rows="2" placeholder="Tanya apa aja, atau: bikinin video promo kopi ini buat TikTok" maxlength="2000"></textarea>
+        <button class="btn primary" id="astSendBtn" type="submit" title="Kirim (Enter)">Kirim</button>
+      </form>
+    </aside>
+
+    <div class="toast" id="toast" hidden role="status" aria-live="polite">
+      <div class="spin"></div>
+      <span class="toast-ico" id="toastIcon" aria-hidden="true"></span>
+      <div><b id="toastTitle"></b><span id="toastText"></span></div>
+    </div>
+  </div>
+
+  <dialog class="gemini-dialog" id="googleProfilesDialog" aria-labelledby="googleProfilesTitle">
+    <form id="googleProfilesForm">
+      <div class="modal-head">
+        <h2 id="googleProfilesTitle">Profil Google</h2>
+        <button class="btn small ghost" id="googleProfilesClose" type="button">Tutup</button>
+      </div>
+      <p class="muted small">Pilih Chrome yang sudah login atau buat profil Google terpisah untuk Gemini dan AI Studio.</p>
+      <button class="btn primary" id="googleChromeConnect" type="button">Hubungkan Chrome aktif</button>
+      <p class="muted small">Chrome akan membuka pengaturan koneksi. Aktifkan Remote Debugging dan izinkan saat Chrome meminta persetujuan.</p>
+      <label for="googleProfileSelect">Profil aktif<select id="googleProfileSelect"></select></label>
+      <button class="btn" id="googleProfileOpen" type="button">Buka profil / Login Google</button>
+      <label for="googleProfileName">Nama profil baru<input id="googleProfileName" maxlength="60" placeholder="Misalnya: Akun Konten 2"></label>
+      <button class="btn" id="googleProfileAdd" type="submit">Tambah profil</button>
+      <p id="googleProfileFeedback" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <dialog class="gemini-dialog" id="geminiDialog" aria-labelledby="geminiDialogTitle" aria-describedby="geminiHelp">
+    <form id="geminiForm">
+      <div class="modal-head">
+        <h2 id="geminiDialogTitle">Pengaturan Gemini</h2>
+        <button class="btn small ghost" id="geminiCloseBtn" type="button">Tutup</button>
+      </div>
+      <p class="muted small" id="geminiHelp">Naskah dan potongan audio dikirim ke Google Gemini menggunakan API key Anda. Pemakaian mengikuti kuota dan biaya akun Gemini Anda.</p>
+      <label for="geminiKey">API key Gemini
+        <input id="geminiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Kosongkan untuk memakai key tersimpan" maxlength="200">
+      </label>
+      <label class="gemini-show"><input id="geminiShowKey" type="checkbox">Tampilkan key yang sedang diketik</label>
+      <label for="geminiTextModel">Model naskah<input id="geminiTextModel" value="gemini-3.6-flash" required pattern="gemini-[a-z0-9.\-]+" spellcheck="false"></label>
+      <label for="geminiAudioModel">Model transkripsi<input id="geminiAudioModel" value="gemini-3.6-flash" required pattern="gemini-[a-z0-9.\-]+" spellcheck="false"></label>
+      <p class="muted small">Key disimpan di konfigurasi privat pada komputer ini dan tidak ditampilkan kembali.</p>
+      <label for="canvasLink">Tautan Gemini Canvas<input id="canvasLink" type="url" placeholder="https://share.gemini.google/..." spellcheck="false"></label>
+      <button class="btn small" id="canvasLinkSave" type="button">Simpan tautan Canvas</button>
+      <p id="geminiFeedback" role="status" aria-live="polite"></p>
+      <div class="actions left">
+        <button class="btn primary" id="geminiSaveBtn" type="submit">Simpan pengaturan</button>
+        <button class="btn" id="geminiTestBtn" type="button">Tes koneksi</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="hero-viewer" id="heroViewer" aria-label="Pratinjau karakter">
+    <button class="hero-viewer-close" type="button" aria-label="Tutup pratinjau">×</button>
+    <img id="heroViewerImage" alt="">
+  </dialog>
+  <dialog class="gemini-dialog" id="characterDialog" aria-labelledby="characterTitle">
+    <form id="characterForm">
+      <div class="modal-head row"><h2 id="characterTitle">Karakter &amp; Video</h2><button class="btn" id="characterClose" type="button">Tutup</button></div>
+      <p class="muted small">Buat character sheet dan gerakan per scene. Tombol Google menggunakan kuota akun; LTX memproses gambar scene secara lokal di komputer.</p>
+      <label>Identitas karakter dan gaya visual<textarea id="characterDescription" rows="4" maxlength="6000" required placeholder="Bang Kumis, rambut pendek, kumis tebal, baju batik hijau, gaya animasi 3D..."></textarea></label>
+      <label>Model gambar<input id="characterModel" value="gemini-nano-banana-3" required></label>
+      <div class="actions"><button class="btn" type="submit">Buat gambar karakter · Gemini</button><label class="btn">Impor referensi<input id="characterUpload" type="file" accept="image/png,image/jpeg,image/webp" hidden></label></div>
+      <img id="characterPreview" alt="Referensi karakter" hidden style="width:100%;max-height:320px;object-fit:contain">
+      <label>Scene tujuan<select id="characterScene"></select></label>
+      <label>Aksi tubuh, ekspresi, dan kamera<textarea id="characterAction" rows="3" maxlength="6000" placeholder="Berjalan ke pintu, membuka pintu, menoleh dengan terkejut. Kamera diam."></textarea></label>
+      <label>Model video<input id="characterVideoModel" value="gemini-omni-1.2-flash" required></label>
+      <p class="muted small">Audio klip tidak dicampur; ekspor memakai narasi dan musik editor. Klip lebih pendek dari scene menahan frame terakhir.</p>
+      <button class="btn primary" id="characterGenerateVideo" type="button">Buat video · Gemini</button>
+      <button class="btn" id="characterGenerateLocalVideo" type="button">Buat video · Lokal (LTX)</button>
+      <label class="btn">Impor klip MP4 ke scene<input id="characterVideoUpload" type="file" accept="video/mp4" hidden></label>
+      <video id="characterVideoPreview" controls hidden style="width:100%;max-height:320px"></video>
+      <p id="characterFeedback" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <input type="file" id="sceneUpload" accept="image/*" hidden>
+  <script src="lib/boot-guard.js"></script>
+  <script src="lib/local-files.js"></script>
+  <script src="lib/media-store.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

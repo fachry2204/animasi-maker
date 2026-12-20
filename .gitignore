@@ -1,0 +1,9 @@
+/data/*
+!/data/.htaccess
+/node_modules
+/output/
+/qa/
+/graphify-out/
+/.env
+/.env.*
+*.log

@@ -1,0 +1,21 @@
+dialog.gemini-dialog {
+  width: min(600px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: auto;
+}
+.gemini-dialog::backdrop { background: rgba(5, 10, 9, .7); backdrop-filter: blur(4px); }
+.gemini-dialog form { display: grid; gap: 16px; }
+.gemini-dialog .modal-head { align-items: center; }
+.gemini-dialog h2, .gemini-dialog p { margin: 0; }
+.gemini-dialog label { display: grid; gap: 8px; }
+.gemini-dialog label.gemini-show { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.gemini-dialog .gemini-show input { width: 16px; height: 16px; }
+.gemini-dialog .btn { min-height: 44px; }
+.gemini-dialog .actions { flex-wrap: wrap; margin: 0; }
+#geminiFeedback { min-height: 44px; overflow-wrap: anywhere; }
+@media (max-width: 480px) { dialog.gemini-dialog { padding: 16px; } }

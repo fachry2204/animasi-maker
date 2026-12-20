@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Tukang Ngonten Gerak · Tukang Ngonten</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="render.css">
+</head><body>
+<header class="atas">
+  <div class="merek"><span class="logo">G</span><b>Tukang Ngonten Gerak</b><small class="dari">di Tukang Ngonten</small><span class="pilv" id="versi"></span></div>
+  <div class="aksi">
+    <a class="tombol kedua" href="../app.html">← Tukang Ngonten</a>
+    <button id="bukaAtur" class="kedua canvas-pil" data-state="off">● Cek Canvas…</button>
+    <button id="baru">＋ Projek baru</button>
+  </div>
+</header>
+<main>
+  <section class="kiri">
+    <div class="hero">
+      <h2>Mau bikin video apa hari ini?</h2>
+      <textarea id="ide" rows="2" placeholder="Tulis idenya. Satu dua kata juga boleh, misalnya: Kenapa panci presto bisa memasak lebih cepat?"></textarea>
+      <label class="kecil">Tema judul (bank ide Tukang Ngonten)
+        <select id="kategori"></select>
+      </label>
+      <div id="saran" class="saran"></div>
+      <div class="baris rapat">
+        <button id="acak" class="kedua">🎲 Ide acak</button>
+        <button id="kembang" class="kedua">✨ Kembangkan ide</button>
+      </div>
+      <div id="pilihanIde"></div>
+    </div>
+
+    <nav id="pil">
+      <button data-ke="1"><i>1</i> Siapkan</button><span></span>
+      <button data-ke="2"><i>2</i> Karakter</button><span></span>
+      <button data-ke="3"><i>3</i> Naskah &amp; suara</button><span></span>
+      <button data-ke="4"><i>4</i> Render</button>
+    </nav>
+
+    <div class="hal" data-hal="1">
+      <h2 class="jdl">1 · Siapkan video</h2>
+      <div class="blok"><h3><span class="no">1</span> Format video</h3>
+        <select id="gaya"></select></div>
+      <div class="blok" id="labelTema"><h3><span class="no">2</span> Tema cerita <small>mengatur arah cerita, warna, dan suasana</small></h3>
+        <select id="tema"></select></div>
+      <div class="blok" id="barisStudio"><h3><span class="no">2</span> Studio</h3>
+        <select id="studio"><option value="berita_malam">Berita malam</option><option value="berita_pagi">Berita pagi</option><option value="podcast">Podcast hangat</option><option value="lab">Lab sains</option><option value="angkasa">Luar angkasa</option><option value="kelas">Ruang kelas</option></select>
+        <h3 class="sela">Jumlah pembawa acara</h3>
+        <select id="jumlah"><option value="2">2 orang (dialog)</option><option value="1">1 orang (bercerita)</option></select></div>
+      <div class="blok"><h3><span class="no">3</span> Rasio</h3>
+        <select id="rasio"><option value="9:16">9:16 tegak</option><option value="16:9">16:9 lebar</option><option value="1:1">1:1 persegi</option></select>
+        <p class="ket" id="ketRasio" hidden>Format pembawa acara digambar tegak. Di rasio ini adegannya tampil utuh di tengah dengan latar buram di kiri-kanan. Animasi cerita digambar penuh di semua rasio.</p></div>
+      <div class="blok dua">
+        <div><h3><span class="no">4</span> Durasi</h3>
+          <select id="lama"><option value="30">30 detik</option><option value="45">45 detik</option><option value="60">60 detik</option><option value="90">90 detik</option><option value="120">2 menit</option><option value="180">3 menit</option><option value="300">5 menit</option></select></div>
+        <div><h3><span class="no">5</span> Gaya bahasa</h3>
+          <select id="nada"></select></div>
+      </div>
+      <div class="navhal"><span></span><button data-ke="2">Lanjut: Karakter →</button></div>
+    </div>
+
+    <div class="hal" data-hal="2" hidden>
+      <h2 class="jdl">2 · Karakter</h2>
+      <p class="ket">Dipakai sebagai tokoh di animasi cerita dan sebagai pembawa acara di studio. Setiap perubahan langsung terlihat di pratinjau.</p>
+      <div id="kolomKarakter"></div>
+      <div class="navhal"><button data-ke="1" class="kedua">← Kembali</button><button data-ke="3">Lanjut: Naskah →</button></div>
+    </div>
+
+    <div class="hal" data-hal="3" hidden>
+      <h2 class="jdl">3 · Naskah &amp; suara</h2>
+      <div class="blok"><h3><span class="no">1</span> Naskah dari mana?</h3>
+        <select id="modeNaskah"><option value="ai">✨ Ditulis AI dari ide</option><option value="sendiri">✍️ Naskah saya sendiri</option><option value="rekaman">🎙 Dari rekaman suara</option></select>
+        <div data-mode="ai" class="isi"><p class="ket">Gemini menulis naskah dari ide di kotak atas, sekaligus menyutradarai adegannya. Memakai 1 permintaan.</p>
+          <button id="buatNaskah">Buat naskah</button></div>
+        <div data-mode="sendiri" class="isi" hidden><p class="ket">Tempel atau tulis naskahmu. Kata-katanya dipakai apa adanya; Gemini hanya membaginya jadi adegan dan mengatur gambarnya. Untuk dua pembawa acara, boleh ditulis "RAKA: ..." dan "SINTA: ..." per baris.</p>
+          <textarea id="naskahSendiri" rows="8" spellcheck="false" placeholder="Tulis naskahmu di sini…"></textarea>
+          <button id="pakaiNaskah">Susun adegan dari naskah ini</button></div>
+        <div data-mode="rekaman" class="isi" hidden><p class="ket">Unggah rekaman (MP3/WAV/M4A, maksimal 5 menit). Naskah dan adegan mengikuti isi rekaman, hasilnya format pembawa acara. Kalau yang terdengar cuma satu suara, yang tampil satu pembawa.</p>
+          <input id="dariSuara" type="file" accept="audio/*"></div>
+      </div>
+      <div id="kotakNaskah" hidden>
+        <div class="blok"><h3><span class="no">2</span> Naskah <small>boleh diubah bebas</small></h3>
+          <textarea id="naskah" rows="11" spellcheck="false"></textarea>
+          <p class="ket">Mengubah kata tidak memakai kuota. Kalau jumlah barisnya kamu tambah atau kurangi, adegan disusun ulang saat render (1 permintaan).</p></div>
+        <div class="blok"><h3><span class="no">3</span> Suara</h3>
+          <select id="modeSuara"><option value="gemini">🔊 Otomatis (Gemini)</option><option value="file">📁 File dari AI Studio / rekaman sendiri</option></select>
+          <div id="kotakGemini" class="isi">
+            <label>Suara narator / pembawa 1<select id="suara"></select></label>
+            <label id="barisSuara2">Suara pembawa 2 <small>dua suara dibuat sekaligus dalam satu file</small><select id="suara2"></select></label></div>
+          <div id="kotakFile" class="isi" hidden>
+            <p class="ket">1) Salin naskah. 2) Buka AI Studio, tempel, pilih suara, unduh hasilnya. 3) Pilih file itu di sini. Isinya harus membacakan naskah yang sama dan urut. Cara ini tidak memakai kuota suara ekstensi.</p>
+            <div class="baris rapat"><button id="salinSuara" class="kedua">📋 Salin naskah</button><button id="bukaStudio" class="kedua">↗ Buka AI Studio</button></div>
+            <input id="suaraFile" type="file" accept="audio/*"><p class="ket" id="namaSuara"></p></div>
+        </div>
+      </div>
+      <div class="navhal"><button data-ke="2" class="kedua">← Kembali</button><button data-ke="4">Lanjut: Render →</button></div>
+    </div>
+
+    <div class="hal" data-hal="4" hidden>
+      <h2 class="jdl">4 · Render MP4</h2>
+      <div class="blok dua">
+        <div><h3>Subtitle</h3><select id="subtitle"><option value="sorot">Sorot kata</option><option value="tanpa">Tanpa subtitle</option></select></div>
+        <div><h3>FPS</h3><select id="fps"><option>30</option><option>24</option><option>15</option></select></div>
+      </div>
+      <div class="blok"><h3>Watermark <small>kosongkan kalau tidak perlu</small></h3>
+        <div class="wm">
+          <div class="wmKiri">
+            <div class="baris rapat"><input id="wmTeks" type="text" maxlength="30" placeholder="@namaakun"><input id="wmWarna" type="color" value="#ffffff" title="Warna teks"></div>
+            <label>Ukuran <b id="wmUkuranK"></b><input id="wmUkuran" type="range" min="2" max="9" step="0.5" value="4"></label>
+            <label>Transparansi <b id="wmAlfaK"></b><input id="wmAlfa" type="range" min="20" max="100" step="5" value="70"></label>
+            <label class="centang"><input id="wmLatar" type="checkbox" checked> Latar gelap di belakang teks</label>
+          </div>
+          <div class="wmKanan"><p class="ket">Posisi</p><div id="wmGrid"></div><input id="wmPos" type="hidden" value="2,2"></div>
+        </div></div>
+      <button id="buatVideo" class="utama">Buat video</button>
+      <div id="hasil" hidden>
+        <video id="video" controls playsinline></video>
+        <a id="unduh" class="tombol">⬇ Unduh MP4</a>
+      </div>
+      <div class="navhal"><button data-ke="3" class="kedua">← Kembali</button><span></span></div>
+    </div>
+
+    <details id="atur">
+      <summary>⚙ Pengaturan: Canvas dan model</summary>
+      <div class="isi">
+        <p class="ket">Tukang Ngonten Gerak memakai Gemini lewat tab Canvas Tukang Ngonten, jadi tidak perlu API key. Tab Canvas cukup dibiarkan terbuka.</p>
+        <label>Link Canvas untuk tes (kosongkan untuk memakai link dari server)
+          <input id="linkCanvas" type="url" autocomplete="off" placeholder="https://share.gemini.google/…">
+        </label>
+        <div class="baris"><button id="simpanLink" class="kedua">Simpan link</button></div>
+        <p id="ketLink" class="ket"></p>
+        <label hidden>API key Gemini (disimpan hanya di Chrome ini)
+          <input id="kunci" type="password" autocomplete="off" placeholder="Tempel API key dari aistudio.google.com">
+        </label>
+        <div class="baris">
+          <button id="cekKunci" class="kedua">Simpan &amp; cek</button>
+          <label>Model (bawaan: yang paling stabil)<select id="model"></select></label>
+        </div>
+        <p id="ketKunci" class="ket"></p>
+      </div>
+    </details>
+    <details id="lanjut">
+      <summary>🛠 Lanjutan dan log</summary>
+      <div class="isi">
+        <label class="centang" hidden><input id="qc" type="checkbox" checked> Periksa gambar</label>
+        <label id="barisAdegan" hidden>Adegan (pengujian)<select id="adegan"></select></label>
+        <label>Durasi video (detik)<input id="durasi" type="number" min="1" max="320" step="0.1"></label>
+        <p class="ket">Mengulang sebagian saja:</p>
+        <div class="baris rapat">
+          <button id="buat" class="kedua" hidden>Gambar ulang</button>
+          <button id="suaraBtn" class="kedua">Suara ulang</button>
+          <button id="render" class="kedua">Render ulang</button>
+        </div>
+        <div class="baris rapat">
+          <button id="salinLog" class="kedua">Salin log</button>
+          <button id="salinSpec" class="kedua">Salin SPEC</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="kanan">
+    <div class="pratinjau">
+      <div class="bingkai"><canvas id="layar" width="1080" height="1920"></canvas></div>
+      <label class="geser"><input id="geser" type="range" min="0" max="1" step="0.01" value="0"><span id="detik">0,00 dtk</span></label>
+      <progress id="maju" value="0" max="1" hidden></progress>
+      <p id="status" role="status">Memuat…</p>
+      <button id="batal" class="kedua" hidden>Batalkan render</button>
+      <pre id="masalah" class="ket"></pre>
+    </div>
+  </section>
+</main>
+<div id="panggung"></div>
+<script src="../lib/local-files.js"></script>
+<script type="module" src="render.js"></script>
+</body></html>
